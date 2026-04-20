@@ -67,9 +67,3 @@ ansible-lint site.yml
 | `verify`     | Только проверки после деплоя        |
 | `debug`      | Debug-вывод (nginx summary)         |
 
-## Требования
-
-- Ansible >= 2.14
-- Python >= 3.9
-- Целевые хосты: RHEL / Rocky Linux / AlmaLinux 8 или 9
-- SSH-доступ с sudo для пользователя `ansible`
