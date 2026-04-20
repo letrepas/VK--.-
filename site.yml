@@ -1,0 +1,47 @@
+---
+- name: Configure NTP servers (chrony)
+  hosts: ntp
+  roles:
+    - role: chrony
+      tags:
+        - chrony
+        - ntp
+
+- name: Configure application servers (nginx)
+  hosts: app
+  roles:
+    - role: nginx
+      tags:
+        - nginx
+        - app
+
+  post_tasks:
+    - name: Gather nginx version info
+      ansible.builtin.command:
+        cmd: nginx -v
+      register: nginx_version_output
+      changed_when: false
+      check_mode: false
+      tags:
+        - nginx
+        - debug
+
+    - name: Debug - nginx summary
+      ansible.builtin.debug:
+        msg:
+          - "=== Nginx Summary ==="
+          - "Host        : {{ inventory_hostname }}"
+          - "Nginx version: {{ nginx_version_output.stderr | regex_search('nginx/([\\d.]+)', '\\1') | first | default('unknown') }}"
+          - "Access log  : {{ nginx_access_log }}"
+          - "Error log   : {{ nginx_error_log }}"
+      tags:
+        - nginx
+        - debug
+
+- name: Configure database servers (postgresql)
+  hosts: db
+  roles:
+    - role: postgresql
+      tags:
+        - postgresql
+        - db

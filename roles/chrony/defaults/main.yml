@@ -1,0 +1,8 @@
+---
+chrony_package: chrony
+chrony_service: chronyd
+chrony_conf_file: /etc/chrony.conf
+chrony_allow_networks: []
+chrony_local_stratum: 10
+chrony_makestep: "1.0 3"
+chrony_rtcsync: true

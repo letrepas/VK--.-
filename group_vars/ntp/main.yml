@@ -1,0 +1,6 @@
+---
+chrony_allow_networks:
+  - "192.168.1.0/24"
+chrony_local_stratum: 10
+chrony_makestep: "1.0 3"
+chrony_rtcsync: true

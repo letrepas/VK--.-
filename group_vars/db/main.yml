@@ -1,0 +1,17 @@
+---
+postgresql_version: "13"
+postgresql_package_version: "13.23"
+postgresql_port: 5432
+postgresql_data_dir: /var/lib/pgsql/13/data
+postgresql_log_dir: /var/lib/pgsql/13/data/log
+postgresql_service_name: postgresql-13
+postgresql_hba_entries:
+  - type: host
+    database: all
+    user: all
+    address: "127.0.0.1/32"
+    method: md5
+  - type: local
+    database: all
+    user: all
+    method: peer

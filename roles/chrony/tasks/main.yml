@@ -1,0 +1,57 @@
+---
+- name: Include OS-specific variables
+  ansible.builtin.include_vars:
+    file: "{{ ansible_os_family }}.yml"
+  failed_when: false
+  tags:
+    - chrony
+    - always
+
+- name: Install chrony package
+  ansible.builtin.package:
+    name: "{{ chrony_package }}"
+    state: present
+  tags:
+    - chrony
+    - install
+  when: ansible_os_family in ['RedHat', 'Rocky', 'AlmaLinux']
+
+- name: Deploy chrony configuration
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: "{{ chrony_conf_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Restart chronyd
+  tags:
+    - chrony
+    - configure
+
+- name: Enable and start chronyd service
+  ansible.builtin.service:
+    name: "{{ chrony_service }}"
+    state: started
+    enabled: true
+  tags:
+    - chrony
+    - service
+
+- name: Check chrony tracking (connectivity verification)
+  ansible.builtin.command:
+    cmd: chronyc tracking
+  register: chrony_tracking
+  changed_when: false
+  failed_when: chrony_tracking.rc != 0
+  check_mode: false
+  tags:
+    - chrony
+    - verify
+
+- name: Show chrony tracking output
+  ansible.builtin.debug:
+    var: chrony_tracking.stdout_lines
+  tags:
+    - chrony
+    - verify

@@ -1,0 +1,36 @@
+# Managed by Ansible - do not edit manually
+# Role: chrony | Host: {{ inventory_hostname }}
+
+{% for server in ntp_servers %}
+server {{ server }} iburst
+{% endfor %}
+
+# Record the rate at which the system clock gains/losses time.
+driftfile /var/lib/chrony/drift
+
+# Allow the system clock to be stepped in the first three updates
+# if its offset is larger than 1 second.
+makestep {{ chrony_makestep }}
+
+{% if chrony_rtcsync %}
+# Enable kernel synchronization of the real-time clock (RTC).
+rtcsync
+{% endif %}
+
+{% for network in chrony_allow_networks %}
+allow {{ network }}
+{% endfor %}
+
+{% if chrony_allow_networks %}
+# Act as NTP server for local network
+local stratum {{ chrony_local_stratum }}
+{% endif %}
+
+# Specify file containing keys for NTP authentication.
+keyfile /etc/chrony.keys
+
+# Get TAI-UTC offset and leap seconds from the system tz database.
+leapsectz right/UTC
+
+# Specify directory for log files.
+logdir /var/log/chrony
